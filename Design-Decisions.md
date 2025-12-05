@@ -10,16 +10,17 @@ Requirements:
 2. send the message to portfolio user through email (Nodemailer).
 
 Decided to go with the following choices for implementation: 
-* separate try...catch for validation of each form field. but one error object which would aggregate each separate validation result errors, if any.
-* try...catch handling the email delivery with a nested try...catch at the top of the scope handling DB queries and insertions.
+1. separate try...catch for validation of each form field. but one error object which would aggregate each separate validation result errors, if any.
+2. try...catch handling the email delivery with a nested try...catch at the top of the scope handling DB queries and insertions.
+3. modularized Nodemailer in a services/nodemailer directory and importing those functions into route handler
+4. Nodemailer with gmail requires an email for the service. Originally, tested the service with my own and then created a new email for the project.
 
-On Deciding to add a finally block after DB transaction (managing connections):
+### I. On Deciding to add a finally block after DB transaction (managing connections):
 * Usually when interacting with DBs we use libraries i.e Mongoose. In this project it's raw Mongo. 
 * These libraries usually handle the pool of connections. When it's raw Mongo, you have to manage connections.
 * The team has built the DB connections cleverly by always returning the same connection if it exists. 
-* What I didn't see is the closing of connections when interacting with DBs - So rather than closing my implementation with a finally block. I added the db closure in the server file.
+* What I didn't see is the closing of connections when interacting with DBs - So rather than closing my implementation with a finally block. I added the db closure in the end of server file to close connection to DB when the app is shut down.
 
-``
 
 ## II.Troubleshooting/Random Notes
 
