@@ -3,9 +3,27 @@
 
 ## 1. /contact-form (route):
 
-## 1.Troubleshooting/Random Notes
+## I. Execution Plan
 
-### I. Pulling updates from main into feature branch
+Requirements:
+1. store message for portfolio user in the DB
+2. send the message to portfolio user through email (Nodemailer).
+
+Decided to go with the following choices for implementation: 
+* separate try...catch for validation of each form field. but one error object which would aggregate each separate validation result errors, if any.
+* try...catch handling the email delivery with a nested try...catch at the top of the scope handling DB queries and insertions.
+
+On Deciding to add a finally block after DB transaction (managing connections):
+* Usually when interacting with DBs we use libraries i.e Mongoose. In this project it's raw Mongo. 
+* These libraries usually handle the pool of connections. When it's raw Mongo, you have to manage connections.
+* The team has built the DB connections cleverly by always returning the same connection if it exists. 
+* What I didn't see is the closing of connections when interacting with DBs - So rather than closing my implementation with a finally block. I added the db closure in the server file.
+
+``
+
+## II.Troubleshooting/Random Notes
+
+### A. Pulling updates from main into feature branch
 The normal workflow: 
 * usually from local main to compare with origin/main - `git fetch`
 * to actually pull those changes - `git pull`
@@ -18,7 +36,7 @@ Steps that fixed the divergence b/w local main and feature branch (run in featur
 * `git status` - shows that the file I needed to update with the correct reference has been updated (modified).
 * this brought in the necessary changes I needed to avoid the reference error when starting the dev server
 
-### II. Nodemailer + OAuth2.0
+### B. Nodemailer + OAuth2.0
 It's recommended to use OAuth for sending emails with gmail. Well I've never worked with OAuth, although I have worked with JWT libraries and am aware of what OAuth is and what it's used for. Lets just say placing credentials in a local .env is not enough to send your nodemailer mail. 
 
 #### I. OAuth - GCP/GMail Process:
@@ -33,6 +51,10 @@ Note: Gmail Client ID and secret are NOT enough to send mail.
 8. click top right settings wheel, click 'use your own oauth credentials' and enter client ID and secret key. On the left are the APIs you can authorize. I chose https://mail.google.com and clicked 'Authorize APIs'. This resulted in response from the API in Step 2 with a generated authorization code, followed by a click to, 'Exchange authorization code for tokens' button.
 9. This generates a refreshToken and an accessToken. Now we have the last piece we needed (refresh token). 
 
+_Note: Nodemailer advises to use the `sendMail()` method within an IIFE function to execute it asynchronously. Well IIFE functions are not often used in new code. The solution? Using an async callback function; I named it `backgroundTask()` and passed it the variable containing the `sendMail` handler._
+
  #### II. Nodejs + .env files
 Nodemailer returned `undefined` for credentials in the `.env.local` file. I needed to tell Node.js where to find the .env file. 
-So when running .env files with Nodejs include the following in your npm script - `node --env-file=path/to/file <enry-into-app>`
+So when running .env files with Nodejs include the following in your npm script - `node --env-file=path/to/file <entry-into-app>`
+
+_Note: Also watch out for collisions b/w global environment variables and development environment variables, i.e - using USER in any `.env` file will output the name of the global USER not the user in your environment file._
