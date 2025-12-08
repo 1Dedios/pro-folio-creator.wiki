@@ -19,17 +19,17 @@ Feature's File Structure
 
 ## I. Execution Plan
 
-Requirements:
+### Requirements:
 1. store message for portfolio user in the DB
 2. send the message to portfolio user through email (Nodemailer).
 
-Decided to go with the following choices for implementation: 
+### Implementation: 
 1. separate try...catch for validation of each form field. but one error object which would aggregate each separate validation result errors, if any.
 2. try...catch handling the email delivery with a nested try...catch at the top of the scope handling DB queries and insertions.
 3. modularized Nodemailer in a services/nodemailer directory and importing those functions into route handler
 4. Nodemailer with gmail requires an email for the service. Originally, tested the service with my own and then created a new email for the project.
 
-### I. On Deciding to add a finally block after DB transaction (managing connections):
+#### I. On Deciding to add a finally block after DB transaction (managing connections):
 * Usually when interacting with DBs we use libraries i.e Mongoose. In this project it's raw Mongo. 
 * These libraries usually handle the pool of connections. When it's raw Mongo, you have to manage connections.
 * The team has built the DB connections cleverly by always returning the same connection if it exists. 
@@ -40,14 +40,14 @@ Decided to go with the following choices for implementation:
 ## II.Troubleshooting/Random Notes
 
 ### A. Pulling updates from main into feature branch
-The normal workflow: 
+#### The normal workflow: 
 * usually from local main to compare with origin/main - `git fetch`
 * to actually pull those changes - `git pull`
 * go to local active feature branches and rebase (on solo features, merge on shared features) - `git rebase main`
 
 The above usually takes care of syncing changes. Not this time, tried running dev server and recieved reference error in a file. The bug was properly referenced in origin/main and was also in my local main. But for some reason the rebase did not bring that change in. 
 
-Steps that fixed the divergence b/w local main and feature branch (run in feature branch):
+#### Steps that fixed the divergence b/w local main and feature branch (run in feature branch):
 * `git check main -- <path/to/diffed/file>`
 * `git status` - shows that the file I needed to update with the correct reference has been updated (modified).
 * this brought in the necessary changes I needed to avoid the reference error when starting the dev server
@@ -67,7 +67,8 @@ Note: Gmail Client ID and secret are NOT enough to send mail.
 8. click top right settings wheel, click 'use your own oauth credentials' and enter client ID and secret key. On the left are the APIs you can authorize. I chose https://mail.google.com and clicked 'Authorize APIs'. This resulted in response from the API in Step 2 with a generated authorization code, followed by a click to, 'Exchange authorization code for tokens' button.
 9. This generates a refreshToken and an accessToken. Now we have the last piece we needed (refresh token). 
 
-_Note: Nodemailer advises to use the `sendMail()` method within an IIFE function to execute it asynchronously. Well IIFE functions are not often used in new code. The solution? There are 2 implementations of the same solutions. 
+_Note: Nodemailer advises to use the `sendMail()` method within an IIFE function to execute it asynchronously. Well IIFE functions are not often used in new code. The solution? There are 2 implementations of the same solutions._
+
 1. Essentially an async function with a try...catch - a.) can either be its own function or 2.) I could create a re-usable function like `backgroundTask(func)` and pass a function to make it async (async function and internal try...catch) and it can work to make non-async code, async. 
 * decided to go with its own function. why? it's not an arbitrary function that I want to make async, it's an important feature for the project. Thus it should be treated as such.
 
