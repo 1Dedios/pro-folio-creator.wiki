@@ -5,23 +5,16 @@
 
 Feature's File Structure
 ```md
-packages/button
-├── lib
-│   ├── button.d.ts
-│   ├── button.js
-│   ├── button.js.map
-│   ├── button.stories.d.ts
-│   ├── button.stories.js
-│   ├── button.stories.js.map
-│   ├── index.d.ts
-│   ├── index.js
-│   └── index.js.map
-├── package.json
-├── src
-│   ├── button.stories.tsx
-│   ├── button.tsx
-│   └── index.ts
-└── tsconfig.json
+├── services
+│   ├── nodemailer
+│       ├── email.js
+|
+├── views
+│   ├── contact-form.handlebars
+│   ├── success.handlebars
+├── routes
+│   ├── contactForm.js
+
 ```
 
 ## I. Execution Plan
@@ -40,7 +33,8 @@ Decided to go with the following choices for implementation:
 * Usually when interacting with DBs we use libraries i.e Mongoose. In this project it's raw Mongo. 
 * These libraries usually handle the pool of connections. When it's raw Mongo, you have to manage connections.
 * The team has built the DB connections cleverly by always returning the same connection if it exists. 
-* What I didn't see is the closing of connections when interacting with DBs - So rather than closing my implementation with a finally block. I added the db closure in the end of server file to close connection to DB when the app is shut down.
+* What I didn't see is the closing of connections when interacting with DBs - So rather than closing my implementation with a finally block. I added the db closure in the end of server file to close connection to DB when the app is shut down. 
+* This management is clean. The connection almost like a Singleton without polluting the global name space. If it exists, the connection, is the only one returned and the db is shut down when the app closes.
 
 
 ## II.Troubleshooting/Random Notes
@@ -59,21 +53,23 @@ Steps that fixed the divergence b/w local main and feature branch (run in featur
 * this brought in the necessary changes I needed to avoid the reference error when starting the dev server
 
 ### B. Nodemailer + OAuth2.0
-It's recommended to use OAuth for sending emails with gmail. Well I've never worked with OAuth, although I have worked with JWT libraries and am aware of what OAuth is and what it's used for. Lets just say placing credentials in a local .env is not enough to send your nodemailer mail. 
+It's recommended to use OAuth for sending emails with gmail. Well I've never worked with OAuth, although I have worked with JWT libraries and am aware of what OAuth is and what it's used for. Lets just say placing your gmail credentials in a local .env is not enough to send your nodemailer mail. 
 
 #### I. OAuth - GCP/GMail Process:
 Note: Gmail Client ID and secret are NOT enough to send mail.
 1. access Google Cloud console (thankfully I've used GCP services before)
 2. creating a new project in the console and searching for 'Google Auth Platform'
 3. configure by placing name and choose type of application (web app in my case)
-4. in 'Audience' tab: make user type external (which will place it in testing status - until approved), enter your email in the 'Test users' section
+4. in 'Audience' tab: make user type external (which will place it in testing status - until approved), enter the email you'll use to send nodemailer mail with, in the 'Test users' section.
 5. in 'Clients' tab: enter your dev url with port assignment - (http://localhost:3000) - under 'Authorized JavaScript origins', finally under 'Authorized redirect URIs' add the following URI - (https://developers.google.com/oauthplayground - this is how we get the refreshToken so this is vital). To ensure we scope this service we go to Data > add or remove scopes > Manually add scopes. I added, `https://mail.google.com` scope.
 6. click 'create' button and you'll be given the client ID and secret key here, but it's always available when you go to this service in GCP.
 7. we now have the client ID and secret key, the only thing missing is the refreshToken. This requires visiting https://developers.google.com/oauthplayground
 8. click top right settings wheel, click 'use your own oauth credentials' and enter client ID and secret key. On the left are the APIs you can authorize. I chose https://mail.google.com and clicked 'Authorize APIs'. This resulted in response from the API in Step 2 with a generated authorization code, followed by a click to, 'Exchange authorization code for tokens' button.
 9. This generates a refreshToken and an accessToken. Now we have the last piece we needed (refresh token). 
 
-_Note: Nodemailer advises to use the `sendMail()` method within an IIFE function to execute it asynchronously. Well IIFE functions are not often used in new code. The solution? Using an async callback function; I named it `backgroundTask()` and passed it the variable containing the `sendMail` handler._
+_Note: Nodemailer advises to use the `sendMail()` method within an IIFE function to execute it asynchronously. Well IIFE functions are not often used in new code. The solution? There are 2 implementations of the same solutions. 
+1. Essentially an async function with a try...catch - a.) can either be its own function or 2.) I could create a re-usable function like `backgroundTask(func)` and pass a function to make it async (async function and internal try...catch) and it can work to make non-async code, async. 
+* decided to go with its own function. why? it's not an arbitrary function that I want to make async, it's an important feature for the project. Thus it should be treated as such.
 
  #### II. Nodejs + .env files
 Nodemailer returned `undefined` for credentials in the `.env.local` file. I needed to tell Node.js where to find the .env file. 
