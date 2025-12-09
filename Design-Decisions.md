@@ -1,7 +1,7 @@
 # Design Decisions
 
 
-## 1. /contact-form (route):
+## 1. /contact-form/:id (route):
 
 Feature's File Structure
 ```md
@@ -27,7 +27,7 @@ Feature's File Structure
 1. separate try...catch for validation of each form field. but one error object which would aggregate each separate validation result errors, if any.
 2. try...catch handling the email delivery with a nested try...catch at the top of the scope handling DB queries and insertions.
 3. modularized Nodemailer in a services/nodemailer directory and importing those functions into route handler
-4. Nodemailer with gmail requires an email for the service. Originally, tested the service with my own and then created a new email for the project.
+4. Nodemailer with Gmail requires an email for the service. Originally, tested the service with my own and then created a new email for the project.
 
 #### I. On Deciding to add a finally block after DB transaction (managing connections):
 * Usually when interacting with DBs we use libraries i.e Mongoose. In this project it's raw Mongo. 
@@ -45,10 +45,10 @@ Feature's File Structure
 * to actually pull those changes - `git pull`
 * go to local active feature branches and rebase (on solo features, merge on shared features) - `git rebase main`
 
-The above usually takes care of syncing changes. Not this time, tried running dev server and recieved reference error in a file. The bug was properly referenced in origin/main and was also in my local main. But for some reason the rebase did not bring that change in. 
+The above usually takes care of syncing changes. Not this time, tried running dev server and received reference error in a file. The bug was properly referenced in origin/main and was also in my local main. But for some reason the rebase did not bring that change in. 
 
 #### Steps that fixed the divergence b/w local main and feature branch (run in feature branch):
-* `git check main -- <path/to/diffed/file>`
+* `git check main --<path/to/diffed/file>`
 * `git status` - shows that the file I needed to update with the correct reference has been updated (modified).
 * this brought in the necessary changes I needed to avoid the reference error when starting the dev server
 
@@ -77,3 +77,8 @@ Nodemailer returned `undefined` for credentials in the `.env.local` file. I need
 So when running .env files with Nodejs include the following in your npm script - `node --env-file=path/to/file <entry-into-app>`
 
 _Note: Also watch out for collisions b/w global environment variables and development environment variables, i.e - using USER in any `.env` file will output the name of the global USER not the user in your environment file._
+
+
+#### Other Important Docs I've come across:
+* [Google & OAuth2](https://developers.google.com/identity/protocols/oauth2)
+* []()
