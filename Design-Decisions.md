@@ -53,6 +53,18 @@ The above usually takes care of syncing changes. Not this time, tried running de
 * this brought in the necessary changes I needed to avoid the reference error when starting the dev server
 
 ### B. Nodemailer + OAuth2.0
+
+#### UPDATE: 
+
+When application is in test mode in GCP, OAuth refresh token expires every 7 days. When in "Production," the token is live indefinitely. Thus, had to change implementation to use app specific password. 
+
+_App Specific Passwords_:
+
+* Configure in your google account for the profile you want to set it up for.
+* This one password gives your app access to ALL google features - precisely why it's recommended to use it ONLY for internal tools (as per Nodemailer docs). 
+
+
+---
 It's recommended to use OAuth for sending emails with gmail. Well I've never worked with OAuth, although I have worked with JWT libraries and am aware of what OAuth is and what it's used for. Lets just say placing your gmail credentials in a local .env is not enough to send your nodemailer mail. 
 
 #### I. OAuth - GCP/GMail Process:
